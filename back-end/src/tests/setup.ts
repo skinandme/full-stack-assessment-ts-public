@@ -21,8 +21,9 @@ export function getTestDb() {
 }
 
 async function ensureTestDatabase() {
+  // Parse the URL to get the database name and a connection URL without it
   const url = new URL(TEST_DATABASE_URL);
-  const dbName = url.pathname.slice(1);
+  const dbName = url.pathname.slice(1); // remove leading /
   url.pathname = "/postgres";
 
   const adminPool = new pg.Pool({ connectionString: url.toString() });
@@ -35,6 +36,7 @@ async function ensureTestDatabase() {
       try {
         await adminPool.query(`CREATE DATABASE "${dbName}"`);
       } catch (err: unknown) {
+        // Ignore "already exists" errors (race with other workers)
         if (err instanceof Error && !err.message.includes("already exists")) {
           throw err;
         }
@@ -52,6 +54,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  // Create tables
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS product (
       id SERIAL PRIMARY KEY,
@@ -65,9 +68,28 @@ beforeEach(async () => {
   `);
 
   await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS discount (
+      id SERIAL PRIMARY KEY,
+      code VARCHAR(255) NOT NULL UNIQUE,
+      discount_type VARCHAR(20) NOT NULL,
+      amount INTEGER NOT NULL,
+      usage_limit INTEGER,
+      times_used INTEGER NOT NULL DEFAULT 0,
+      min_order_value INTEGER,
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      expires_at TIMESTAMP,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await db.execute(sql`
     CREATE TABLE IF NOT EXISTS checkout (
       id SERIAL PRIMARY KEY,
       currency VARCHAR(3) NOT NULL,
+      discount_id INTEGER REFERENCES discount(id),
+      discount_code VARCHAR(255),
+      discount_amount INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMP NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
@@ -88,8 +110,10 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  // Clean up tables in reverse dependency order
   await db.execute(sql`DROP TABLE IF EXISTS checkout_item CASCADE`);
   await db.execute(sql`DROP TABLE IF EXISTS checkout CASCADE`);
+  await db.execute(sql`DROP TABLE IF EXISTS discount CASCADE`);
   await db.execute(sql`DROP TABLE IF EXISTS product CASCADE`);
 });
 

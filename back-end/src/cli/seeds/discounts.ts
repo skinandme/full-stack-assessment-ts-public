@@ -1,0 +1,38 @@
+export const discountSeeds = [
+  {
+    code: "WELCOME10",
+    discountType: "percentage",
+    amount: 10,
+    usageLimit: 100,
+    timesUsed: 0,
+    active: true,
+    expiresAt: new Date("2030-12-31T23:59:59"),
+  },
+  {
+    code: "FLAT500",
+    discountType: "fixed",
+    amount: 500,
+    usageLimit: 50,
+    timesUsed: 0,
+    active: true,
+    expiresAt: null,
+  },
+  {
+    code: "EXPIRED2024",
+    discountType: "percentage",
+    amount: 15,
+    usageLimit: null,
+    timesUsed: 0,
+    active: true,
+    expiresAt: new Date("2024-01-01T00:00:00"),
+  },
+  {
+    code: "MAXEDOUT",
+    discountType: "fixed",
+    amount: 300,
+    usageLimit: 1,
+    timesUsed: 1,
+    active: true,
+    expiresAt: null,
+  },
+];

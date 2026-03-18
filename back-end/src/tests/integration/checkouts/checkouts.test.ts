@@ -38,6 +38,8 @@ describe("Checkouts API", () => {
     expect(res.body.items).toEqual([]);
     expect(res.body.sub_total).toBe(0);
     expect(res.body.total).toBe(0);
+    expect(res.body.discount_code).toBeNull();
+    expect(res.body.discount_amount).toBe(0);
   });
 
   it("returns checkout with empty items", async () => {

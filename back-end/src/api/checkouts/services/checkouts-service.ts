@@ -62,7 +62,9 @@ export function serializeCheckout(checkout: NonNullable<Awaited<ReturnType<Check
     currency: checkout.currency,
     items,
     sub_total: subTotal,
-    total: subTotal,
+    total: subTotal - checkout.discountAmount,
+    discount_code: checkout.discountCode,
+    discount_amount: checkout.discountAmount,
     created_at: checkout.createdAt,
     updated_at: checkout.updatedAt,
   };

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { createDb } from "../core/db.js";
+import { createDb, schema } from "../core/db.js";
 import { config } from "../core/config.js";
 
 const db = createDb(config.databaseUrl);
@@ -11,6 +11,7 @@ async function resetDb() {
     console.log("Dropping existing tables...");
     await db.execute(sql`DROP TABLE IF EXISTS checkout_item CASCADE`);
     await db.execute(sql`DROP TABLE IF EXISTS checkout CASCADE`);
+    await db.execute(sql`DROP TABLE IF EXISTS discount CASCADE`);
     await db.execute(sql`DROP TABLE IF EXISTS product CASCADE`);
   }
 
@@ -28,9 +29,28 @@ async function resetDb() {
   `);
 
   await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS discount (
+      id SERIAL PRIMARY KEY,
+      code VARCHAR(255) NOT NULL UNIQUE,
+      discount_type VARCHAR(20) NOT NULL,
+      amount INTEGER NOT NULL,
+      usage_limit INTEGER,
+      times_used INTEGER NOT NULL DEFAULT 0,
+      min_order_value INTEGER,
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      expires_at TIMESTAMP,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  await db.execute(sql`
     CREATE TABLE IF NOT EXISTS checkout (
       id SERIAL PRIMARY KEY,
       currency VARCHAR(3) NOT NULL,
+      discount_id INTEGER REFERENCES discount(id),
+      discount_code VARCHAR(255),
+      discount_amount INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMP NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMP NOT NULL DEFAULT NOW()
     )

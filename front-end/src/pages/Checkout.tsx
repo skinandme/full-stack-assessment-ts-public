@@ -5,6 +5,7 @@ import checkoutReducer, {
 } from "../reducers/checkout-reducer";
 import CheckoutSummary from "../components/organisms/CheckoutSummary/CheckoutSummary";
 import CheckoutTotals from "../components/organisms/CheckoutTotals/CheckoutTotals";
+import Discount from "../components/molecules/Discount/Discount";
 import Button from "../components/atoms/Button";
 import { formatPrice } from "../utils/money";
 import { initialiseCheckout } from "../services/initialise-checkout";
@@ -21,6 +22,8 @@ export default function Checkout({ title }: ICheckoutPageProps) {
 			items: [],
 			sub_total: 0,
 			total: 0,
+			discount_code: null,
+			discount_amount: 0,
 		},
 	};
 
@@ -53,6 +56,7 @@ export default function Checkout({ title }: ICheckoutPageProps) {
 					currency={checkout.currency}
 					dispatch={dispatch}
 				/>
+				<Discount />
 				<CheckoutTotals
 					title="Order total"
 					totals={[
@@ -62,6 +66,10 @@ export default function Checkout({ title }: ICheckoutPageProps) {
 								amount: checkout.sub_total,
 								currency: checkout.currency,
 							}),
+						},
+						{
+							label: "Discount total",
+							amount: formatPrice({ amount: checkout.discount_amount, currency: checkout.currency }),
 						},
 						{
 							label: "Total",
