@@ -1,6 +1,6 @@
 # Code Review
 
-Review of commit: `COMMIT_HASH_TBD`
+Review of commit: `2def4243b808e2064f7676899c0b131f49b78583`
 
 For each issue identified, reference the file path and line number(s) using the format below:
 
